@@ -32,7 +32,7 @@ export function ClothingSuggestions({ condition, temperature }: ClothingSuggesti
   };
 
   return (
-    <Card className="bg-card/70">
+    <Card className="bg-card/30 border-border/50">
       <CardHeader className="flex flex-row items-center justify-between pb-2">
         <CardTitle className="text-lg font-semibold">What to Wear</CardTitle>
         <Shirt className="h-5 w-5 text-muted-foreground" />

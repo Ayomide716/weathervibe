@@ -11,9 +11,9 @@ export async function getAdaptiveTheme(input: AdaptiveThemeInput): Promise<Adapt
     console.error("Error generating adaptive theme:", error);
     // Return a default theme in case of an error
     return {
-      primaryColor: '#7EC0EE',
-      backgroundColor: '#EBF4FA',
-      accentColor: '#B39DDB',
+      primaryColor: '#FFFFFF',
+      backgroundColor: '#0F172A',
+      accentColor: '#3B82F6',
     };
   }
 }
