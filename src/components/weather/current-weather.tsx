@@ -1,5 +1,7 @@
 import type { WeatherData } from '@/lib/types';
 import { WeatherIcon } from '../icons/weather-icon';
+import { Card, CardContent } from '../ui/card';
+import { Wind, Droplets, Sun } from 'lucide-react';
 
 interface CurrentWeatherProps {
   data: WeatherData;
@@ -28,6 +30,30 @@ export function CurrentWeather({ data }: CurrentWeatherProps) {
       <p className="mt-6 text-base text-foreground/80 max-w-sm">
         {data.current.description}
       </p>
+
+      <div className="grid grid-cols-3 gap-4 w-full max-w-sm mt-8 text-sm">
+        <Card className="bg-card/70">
+            <CardContent className="p-3 flex flex-col items-center gap-1">
+                <Wind className="w-5 h-5 text-muted-foreground" />
+                <span className="font-semibold">{data.current.windSpeed} km/h</span>
+                <span className="text-xs text-muted-foreground">Wind</span>
+            </CardContent>
+        </Card>
+        <Card className="bg-card/70">
+            <CardContent className="p-3 flex flex-col items-center gap-1">
+                <Droplets className="w-5 h-5 text-muted-foreground" />
+                <span className="font-semibold">{data.current.humidity}%</span>
+                <span className="text-xs text-muted-foreground">Humidity</span>
+            </CardContent>
+        </Card>
+        <Card className="bg-card/70">
+            <CardContent className="p-3 flex flex-col items-center gap-1">
+                <Sun className="w-5 h-5 text-muted-foreground" />
+                <span className="font-semibold">{data.current.uvIndex}</span>
+                <span className="text-xs text-muted-foreground">UV Index</span>
+            </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

@@ -24,6 +24,9 @@ export type CurrentWeather = {
   high: number;
   low: number;
   description: string;
+  windSpeed: number;
+  humidity: number;
+  uvIndex: number;
 };
 
 export type WeatherData = {

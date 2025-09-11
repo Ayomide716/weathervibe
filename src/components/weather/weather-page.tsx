@@ -20,6 +20,8 @@ import { CurrentWeather } from './current-weather';
 import { HourlyForecast } from './hourly-forecast';
 import { DailyForecast } from './daily-forecast';
 import { Separator } from '../ui/separator';
+import { ClothingSuggestions } from './clothing-suggestions';
+import { WeatherMap } from './weather-map';
 
 interface WeatherPageProps {
   initialData: WeatherData;
@@ -115,9 +117,13 @@ export function WeatherPage({ initialData }: WeatherPageProps) {
         <div className="flex flex-col gap-10">
             <CurrentWeather data={weatherData} />
             <Separator />
+            <ClothingSuggestions condition={weatherData.current.condition} temperature={weatherData.current.temp} />
+            <Separator />
             <HourlyForecast data={weatherData.hourly} />
             <Separator />
             <DailyForecast data={weatherData.daily} />
+            <Separator />
+            <WeatherMap city={weatherData.city} />
         </div>
 
       </main>

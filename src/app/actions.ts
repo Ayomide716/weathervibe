@@ -1,6 +1,7 @@
 'use server';
 
 import { generateAdaptiveTheme, type AdaptiveThemeInput, type AdaptiveThemeOutput } from '@/ai/flows/adaptive-color-theme';
+import { generateClothingSuggestion, type ClothingSuggestionInput, type ClothingSuggestionOutput } from '@/ai/flows/clothing-suggestions';
 
 export async function getAdaptiveTheme(input: AdaptiveThemeInput): Promise<AdaptiveThemeOutput> {
   try {
@@ -15,4 +16,9 @@ export async function getAdaptiveTheme(input: AdaptiveThemeInput): Promise<Adapt
       accentColor: '#B39DDB',
     };
   }
+}
+
+export async function getClothingSuggestion(input: ClothingSuggestionInput): Promise<ClothingSuggestionOutput> {
+    const suggestion = await generateClothingSuggestion(input);
+    return suggestion;
 }

@@ -9,7 +9,10 @@ const mockWeatherData: WeatherData[] = [
       condition: 'Sunny',
       high: 25,
       low: 18,
-      description: "It's a beautiful sunny day in the city!",
+      description: "It's a beautiful sunny day in the city! Expect clear skies and plenty of sunshine.",
+      windSpeed: 10,
+      humidity: 55,
+      uvIndex: 8,
     },
     hourly: [
       { time: '12:00', temp: 22, condition: 'Sunny' },
@@ -35,7 +38,10 @@ const mockWeatherData: WeatherData[] = [
       condition: 'Cloudy',
       high: 18,
       low: 12,
-      description: 'Classic overcast London skies today.',
+      description: 'Classic overcast London skies today. A chance of light drizzle later in the afternoon.',
+      windSpeed: 15,
+      humidity: 75,
+      uvIndex: 2,
     },
     hourly: [
       { time: '12:00', temp: 15, condition: 'Cloudy' },
@@ -61,7 +67,10 @@ const mockWeatherData: WeatherData[] = [
       condition: 'Rainy',
       high: 21,
       low: 16,
-      description: 'A light drizzle is falling over Tokyo.',
+      description: 'A light drizzle is falling over Tokyo. The rain might get heavier towards the evening.',
+      windSpeed: 8,
+      humidity: 85,
+      uvIndex: 1,
     },
     hourly: [
       { time: '12:00', temp: 19, condition: 'Rainy' },
@@ -79,6 +88,35 @@ const mockWeatherData: WeatherData[] = [
       { day: 'Fri', high: 25, low: 20, condition: 'Sunny' },
     ],
   },
+  {
+    city: 'Sydney',
+    country: 'Australia',
+    current: {
+      temp: 24,
+      condition: 'Partly Cloudy',
+      high: 26,
+      low: 19,
+      description: 'A pleasant day in Sydney with a mix of sun and clouds. Perfect for a walk by the harbour.',
+      windSpeed: 20,
+      humidity: 65,
+      uvIndex: 6,
+    },
+    hourly: [
+        { time: '12:00', temp: 24, condition: 'Partly Cloudy' },
+        { time: '13:00', temp: 25, condition: 'Partly Cloudy' },
+        { time: '14:00', temp: 26, condition: 'Sunny' },
+        { time: '15:00', temp: 25, condition: 'Sunny' },
+        { time: '16:00', temp: 24, condition: 'Partly Cloudy' },
+        { time: '17:00', temp: 23, condition: 'Partly Cloudy' },
+    ],
+    daily: [
+        { day: 'Mon', high: 26, low: 19, condition: 'Partly Cloudy' },
+        { day: 'Tue', high: 27, low: 20, condition: 'Sunny' },
+        { day: 'Wed', high: 28, low: 21, condition: 'Sunny' },
+        { day: 'Thu', high: 25, low: 18, condition: 'Rainy' },
+        { day: 'Fri', high: 26, low: 19, condition: 'Partly Cloudy' },
+    ],
+  }
 ];
 
 export const allCities = mockWeatherData.map(data => data.city);
