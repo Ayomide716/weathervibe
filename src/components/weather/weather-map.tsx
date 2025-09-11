@@ -7,12 +7,10 @@ interface WeatherMapProps {
   city: string;
 }
 
-// NOTE: This is a placeholder for a real map component.
-// In a real app, you would use a library like react-leaflet or an iframe
-// to an external map service.
 export function WeatherMap({ city }: WeatherMapProps) {
-  const mapUrl = `https://www.google.com/maps/embed/v1/place?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&q=${encodeURIComponent(city)}`;
-  
+  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  const mapUrl = `https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${encodeURIComponent(city)}`;
+
   return (
     <Card className="bg-card/70">
       <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -21,9 +19,20 @@ export function WeatherMap({ city }: WeatherMapProps) {
       </CardHeader>
       <CardContent>
         <div className="aspect-video w-full bg-muted rounded-md mt-2 flex items-center justify-center overflow-hidden">
-          <p className="text-sm text-muted-foreground p-4 text-center">
-            Weather map for {city} would be displayed here.
-          </p>
+          {apiKey ? (
+            <iframe
+              width="100%"
+              height="100%"
+              style={{ border: 0 }}
+              loading="lazy"
+              allowFullScreen
+              src={mapUrl}
+            ></iframe>
+          ) : (
+            <p className="text-sm text-muted-foreground p-4 text-center">
+              Please add your Google Maps API key to the .env file to display the map.
+            </p>
+          )}
         </div>
       </CardContent>
     </Card>
