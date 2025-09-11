@@ -1,136 +1,129 @@
-import type { WeatherData } from './types';
 
-const mockWeatherData: WeatherData[] = [
-  {
-    city: 'New York',
-    country: 'USA',
-    current: {
-      temp: 22,
-      condition: 'Sunny',
-      high: 25,
-      low: 18,
-      description: "It's a beautiful sunny day in the city! Expect clear skies and plenty of sunshine.",
-      windSpeed: 10,
-      humidity: 55,
-      uvIndex: 8,
-    },
-    hourly: [
-      { time: '12:00', temp: 22, condition: 'Sunny' },
-      { time: '13:00', temp: 24, condition: 'Sunny' },
-      { time: '14:00', temp: 25, condition: 'Partly Cloudy' },
-      { time: '15:00', temp: 24, condition: 'Partly Cloudy' },
-      { time: '16:00', temp: 23, condition: 'Sunny' },
-      { time: '17:00', temp: 22, condition: 'Sunny' },
-    ],
-    daily: [
-      { day: 'Mon', high: 25, low: 18, condition: 'Sunny' },
-      { day: 'Tue', high: 26, low: 19, condition: 'Partly Cloudy' },
-      { day: 'Wed', high: 23, low: 17, condition: 'Rainy' },
-      { day: 'Thu', high: 27, low: 20, condition: 'Sunny' },
-      { day: 'Fri', high: 28, low: 21, condition: 'Sunny' },
-    ],
-  },
-  {
-    city: 'London',
-    country: 'UK',
-    current: {
-      temp: 15,
-      condition: 'Cloudy',
-      high: 18,
-      low: 12,
-      description: 'Classic overcast London skies today. A chance of light drizzle later in the afternoon.',
-      windSpeed: 15,
-      humidity: 75,
-      uvIndex: 2,
-    },
-    hourly: [
-      { time: '12:00', temp: 15, condition: 'Cloudy' },
-      { time: '13:00', temp: 16, condition: 'Cloudy' },
-      { time: '14:00', temp: 17, condition: 'Rainy' },
-      { time: '15:00', temp: 16, condition: 'Rainy' },
-      { time: '16:00', temp: 15, condition: 'Cloudy' },
-      { time: '17:00', temp: 14, condition: 'Cloudy' },
-    ],
-    daily: [
-      { day: 'Mon', high: 18, low: 12, condition: 'Cloudy' },
-      { day: 'Tue', high: 17, low: 11, condition: 'Rainy' },
-      { day: 'Wed', high: 19, low: 13, condition: 'Partly Cloudy' },
-      { day: 'Thu', high: 20, low: 14, condition: 'Partly Cloudy' },
-      { day: 'Fri', high: 16, low: 10, condition: 'Rainy' },
-    ],
-  },
-  {
-    city: 'Tokyo',
-    country: 'Japan',
-    current: {
-      temp: 19,
-      condition: 'Rainy',
-      high: 21,
-      low: 16,
-      description: 'A light drizzle is falling over Tokyo. The rain might get heavier towards the evening.',
-      windSpeed: 8,
-      humidity: 85,
-      uvIndex: 1,
-    },
-    hourly: [
-      { time: '12:00', temp: 19, condition: 'Rainy' },
-      { time: '13:00', temp: 19, condition: 'Rainy' },
-      { time: '14:00', temp: 20, condition: 'Rainy' },
-      { time: '15:00', temp: 19, condition: 'Stormy' },
-      { time: '16:00', temp: 18, condition: 'Rainy' },
-      { time: '17:00', temp: 18, condition: 'Cloudy' },
-    ],
-    daily: [
-      { day: 'Mon', high: 21, low: 16, condition: 'Rainy' },
-      { day: 'Tue', high: 22, low: 17, condition: 'Stormy' },
-      { day: 'Wed', high: 23, low: 18, condition: 'Cloudy' },
-      { day: 'Thu', high: 24, low: 19, condition: 'Partly Cloudy' },
-      { day: 'Fri', high: 25, low: 20, condition: 'Sunny' },
-    ],
-  },
-  {
-    city: 'Sydney',
-    country: 'Australia',
-    current: {
-      temp: 24,
-      condition: 'Partly Cloudy',
-      high: 26,
-      low: 19,
-      description: 'A pleasant day in Sydney with a mix of sun and clouds. Perfect for a walk by the harbour.',
-      windSpeed: 20,
-      humidity: 65,
-      uvIndex: 6,
-    },
-    hourly: [
-        { time: '12:00', temp: 24, condition: 'Partly Cloudy' },
-        { time: '13:00', temp: 25, condition: 'Partly Cloudy' },
-        { time: '14:00', temp: 26, condition: 'Sunny' },
-        { time: '15:00', temp: 25, condition: 'Sunny' },
-        { time: '16:00', temp: 24, condition: 'Partly Cloudy' },
-        { time: '17:00', temp: 23, condition: 'Partly Cloudy' },
-    ],
-    daily: [
-        { day: 'Mon', high: 26, low: 19, condition: 'Partly Cloudy' },
-        { day: 'Tue', high: 27, low: 20, condition: 'Sunny' },
-        { day: 'Wed', high: 28, low: 21, condition: 'Sunny' },
-        { day: 'Thu', high: 25, low: 18, condition: 'Rainy' },
-        { day: 'Fri', high: 26, low: 19, condition: 'Partly Cloudy' },
-    ],
-  }
+import type { WeatherData, WeatherCondition, HourlyForecast, DailyForecast, CurrentWeather } from './types';
+
+const API_KEY = process.env.NEXT_PUBLIC_OPENWEATHER_API_KEY;
+const API_BASE_URL = 'https://api.openweathermap.org/data/2.5';
+
+
+function mapCondition(code: number): WeatherCondition {
+    if (code >= 200 && code < 300) return 'Stormy';
+    if (code >= 300 && code < 600) return 'Rainy';
+    if (code >= 600 && code < 700) return 'Cloudy'; // Snow, but we'll map to cloudy
+    if (code >= 700 && code < 800) return 'Cloudy'; // Atmosphere
+    if (code === 800) return 'Sunny';
+    if (code === 801) return 'Partly Cloudy';
+    if (code > 801) return 'Cloudy';
+    return 'Sunny';
+}
+
+export const allCities = [
+    'New York', 'London', 'Tokyo', 'Sydney', 'Paris', 'Dubai', 
+    'Los Angeles', 'Chicago', 'Toronto', 'Berlin', 'Moscow', 'Beijing',
+    'Singapore', 'Hong Kong', 'Seoul', 'Mumbai', 'Sao Paulo', 'Mexico City'
 ];
-
-export const allCities = mockWeatherData.map(data => data.city);
-
 export const defaultCity = 'New York';
 
-// This function simulates fetching data from an API.
+
 export async function getWeatherDataByCity(city: string): Promise<WeatherData | undefined> {
-  console.log(`Fetching weather data for ${city}...`);
-  const data = mockWeatherData.find(data => data.city.toLowerCase() === city.toLowerCase());
-  // Simulate network delay for client-side fetches
-  if (typeof window !== 'undefined') {
-    await new Promise(resolve => setTimeout(resolve, 500));
-  }
-  console.log(`Data for ${city}:`, data);
-  return data;
+    if (!API_KEY) {
+        console.error("OpenWeatherMap API key is missing.");
+        return undefined;
+    }
+
+    try {
+        // Fetch current weather and forecast in parallel
+        const [currentWeatherResponse, forecastResponse] = await Promise.all([
+            fetch(`${API_BASE_URL}/weather?q=${city}&appid=${API_KEY}&units=metric`),
+            fetch(`${API_BASE_URL}/forecast?q=${city}&appid=${API_KEY}&units=metric`)
+        ]);
+
+        if (!currentWeatherResponse.ok) {
+            console.error(`Failed to fetch current weather for ${city}:`, await currentWeatherResponse.text());
+            return undefined;
+        }
+        if (!forecastResponse.ok) {
+            console.error(`Failed to fetch forecast for ${city}:`, await forecastResponse.text());
+            return undefined;
+        }
+
+        const currentData = await currentWeatherResponse.json();
+        const forecastData = await forecastResponse.json();
+
+        // Process current weather
+        const current: CurrentWeather = {
+            temp: Math.round(currentData.main.temp),
+            condition: mapCondition(currentData.weather[0].id),
+            high: Math.round(currentData.main.temp_max),
+            low: Math.round(currentData.main.temp_min),
+            description: currentData.weather[0].description.charAt(0).toUpperCase() + currentData.weather[0].description.slice(1),
+            windSpeed: Math.round(currentData.wind.speed * 3.6), // m/s to km/h
+            humidity: currentData.main.humidity,
+            uvIndex: 0, // UV index is not available in this endpoint, requires OneCall API
+        };
+
+        // Process hourly forecast (taking the next 6 available 3-hour slots)
+        const hourly: HourlyForecast[] = forecastData.list.slice(0, 6).map((item: any) => ({
+            time: new Date(item.dt * 1000).toLocaleTimeString('en-US', { hour: 'numeric', hour12: true }),
+            temp: Math.round(item.main.temp),
+            condition: mapCondition(item.weather[0].id),
+        }));
+
+        // Process daily forecast
+        const dailyForecasts: { [key: string]: { temps: number[], lows: number[], conditions: number[] } } = {};
+        forecastData.list.forEach((item: any) => {
+            const day = new Date(item.dt * 1000).toLocaleDateString('en-US', { weekday: 'short' });
+            if (!dailyForecasts[day]) {
+                dailyForecasts[day] = { temps: [], lows: [], conditions: [] };
+            }
+            dailyForecasts[day].temps.push(item.main.temp_max);
+            dailyForecasts[day].lows.push(item.main.temp_min);
+            dailyForecasts[day].conditions.push(item.weather[0].id);
+        });
+        
+        // Find the most frequent condition for the day
+        const getMostFrequentCondition = (conditions: number[]) => {
+            const frequencyMap = conditions.reduce((acc, cond) => {
+                acc[cond] = (acc[cond] || 0) + 1;
+                return acc;
+            }, {} as Record<number, number>);
+        
+            const mostFrequent = Object.keys(frequencyMap).reduce((a, b) => 
+                frequencyMap[Number(a)] > frequencyMap[Number(b)] ? a : b
+            );
+        
+            return mapCondition(Number(mostFrequent));
+        };
+
+        const daily: DailyForecast[] = Object.keys(dailyForecasts).slice(0, 5).map(day => {
+            const dayData = dailyForecasts[day];
+            return {
+                day: day,
+                high: Math.round(Math.max(...dayData.temps)),
+                low: Math.round(Math.min(...dayData.lows)),
+                condition: getMostFrequentCondition(dayData.conditions),
+            };
+        });
+
+        // Set daily high and low from forecast if available
+        if (daily.length > 0) {
+            current.high = daily[0].high;
+            current.low = daily[0].low;
+        }
+
+
+        const weatherData: WeatherData = {
+            city: currentData.name,
+            country: currentData.sys.country,
+            current,
+            hourly,
+            daily,
+        };
+        
+        console.log(`Successfully fetched and processed data for ${city}`);
+        return weatherData;
+
+    } catch (error) {
+        console.error(`An error occurred while fetching weather data for ${city}:`, error);
+        return undefined;
+    }
 }

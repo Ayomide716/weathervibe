@@ -7,7 +7,7 @@ export default async function Home() {
   if (!initialWeatherData) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background text-foreground">
-        Could not load initial weather data.
+        Could not load initial weather data. Check your API key and network connection.
       </div>
     );
   }
