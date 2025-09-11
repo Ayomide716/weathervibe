@@ -35,7 +35,6 @@ const formSchema = z.object({
 
 export function WeatherPage({ initialData }: WeatherPageProps) {
   const [weatherData, setWeatherData] = useState(initialData);
-  const [currentCity, setCurrentCity] = useState(initialData.city);
   const { locations, isLoaded } = useLocations();
   const { toast } = useToast();
   
@@ -44,20 +43,10 @@ export function WeatherPage({ initialData }: WeatherPageProps) {
     defaultValues: { city: '' },
   });
   
-  useEffect(() => {
-    // On initial load, set current city from the first saved location if available
-    if (isLoaded && locations.length > 0 && locations[0].city !== currentCity) {
-      handleLocationSelect(locations[0].city);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoaded, locations]);
-
-
   const handleLocationSelect = (city: string) => {
     const newData = getWeatherDataByCity(city);
     if (newData) {
       setWeatherData(newData);
-      setCurrentCity(newData.city);
       form.reset({ city: '' });
     } else {
       toast({
@@ -67,6 +56,14 @@ export function WeatherPage({ initialData }: WeatherPageProps) {
       });
     }
   };
+
+  useEffect(() => {
+    if (isLoaded && locations.length > 0 && locations[0].city !== weatherData.city) {
+      handleLocationSelect(locations[0].city);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoaded]);
+
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     handleLocationSelect(values.city);
