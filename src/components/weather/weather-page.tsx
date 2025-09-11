@@ -34,7 +34,8 @@ const formSchema = z.object({
 });
 
 export function WeatherPage({ initialData }: WeatherPageProps) {
-  const [weatherData, setWeatherData] = useState(initialData);
+  const [weatherData, setWeatherData] = useState<WeatherData | null>(initialData);
+  const [isLoading, setIsLoading] = useState(false);
   const { locations, isLoaded } = useLocations();
   const { toast } = useToast();
   
@@ -43,46 +44,63 @@ export function WeatherPage({ initialData }: WeatherPageProps) {
     defaultValues: { city: '' },
   });
   
-  const handleLocationSelect = (city: string) => {
-    const newData = getWeatherDataByCity(city);
-    if (newData) {
-      setWeatherData(newData);
-      form.reset({ city: '' });
-    } else {
+  const handleLocationSelect = async (city: string) => {
+    setIsLoading(true);
+    setWeatherData(null);
+    try {
+      const newData = await getWeatherDataByCity(city);
+      if (newData) {
+        setWeatherData(newData);
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Location not found',
+          description: `We don't have weather data for "${city}".`,
+        });
+        // Restore previous data if new one isn't found, or initial if it was the first load
+        const lastValidCity = weatherData?.city || initialData.city;
+        const previousData = await getWeatherDataByCity(lastValidCity);
+        setWeatherData(previousData || initialData);
+      }
+    } catch (error) {
       toast({
         variant: 'destructive',
-        title: 'Location not found',
-        description: `We don't have weather data for "${city}".`,
+        title: 'Error',
+        description: 'Failed to fetch weather data.',
       });
+      setWeatherData(initialData);
+    } finally {
+      setIsLoading(false);
+      form.reset({ city: '' });
     }
   };
 
   useEffect(() => {
-    if (isLoaded && locations.length > 0 && locations[0].city !== weatherData.city) {
+    if (isLoaded && locations.length > 0 && locations[0].city !== weatherData?.city) {
       handleLocationSelect(locations[0].city);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoaded]);
 
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    handleLocationSelect(values.city);
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    await handleLocationSelect(values.city);
   }
 
   return (
     <div className="relative min-h-screen w-full bg-background transition-colors duration-1000">
-      <WeatherBackground condition={weatherData.current.condition} />
-      <ThemeAdapter
+      {weatherData && <WeatherBackground condition={weatherData.current.condition} />}
+      {weatherData && <ThemeAdapter
         condition={weatherData.current.condition}
         temperature={weatherData.current.temp}
-      />
-      <main className="relative z-10 mx-auto max-w-md p-4 sm:p-6" key={weatherData.city}>
+      />}
+      <main className="relative z-10 mx-auto max-w-md p-4 sm:p-6" key={weatherData?.city}>
         <header className="flex items-center justify-between mb-6">
           <h1 className="text-xl font-bold text-foreground">WeatherVibe</h1>
-          <LocationManager
+          {weatherData && <LocationManager
             currentCity={weatherData.city}
             onLocationSelect={handleLocationSelect}
-          />
+          />}
         </header>
 
         <Form {...form}>
@@ -99,13 +117,14 @@ export function WeatherPage({ initialData }: WeatherPageProps) {
                         placeholder="Search for a city..." 
                         {...field} 
                         className="pl-9 bg-background/50"
+                        disabled={isLoading}
                       />
                     </div>
                   </FormControl>
                 </FormItem>
               )}
             />
-            <Button type="submit" size="icon" className="flex-shrink-0">
+            <Button type="submit" size="icon" className="flex-shrink-0" disabled={isLoading}>
               <Search className="h-4 w-4" />
             </Button>
           </form>
@@ -113,16 +132,19 @@ export function WeatherPage({ initialData }: WeatherPageProps) {
         
         <div className="flex flex-col gap-10">
             <CurrentWeather data={weatherData} />
-            <Separator />
-            <ClothingSuggestions condition={weatherData.current.condition} temperature={weatherData.current.temp} />
-            <Separator />
-            <HourlyForecast data={weatherData.hourly} />
-            <Separator />
-            <DailyForecast data={weatherData.daily} />
-            <Separator />
-            <WeatherMap city={weatherData.city} />
+            {weatherData && (
+              <>
+                <Separator />
+                <ClothingSuggestions condition={weatherData.current.condition} temperature={weatherData.current.temp} />
+                <Separator />
+                <HourlyForecast data={weatherData.hourly} />
+                <Separator />
+                <DailyForecast data={weatherData.daily} />
+                <Separator />
+                <WeatherMap city={weatherData.city} />
+              </>
+            )}
         </div>
-
       </main>
     </div>
   );

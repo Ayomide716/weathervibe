@@ -1,8 +1,8 @@
 import { WeatherPage } from "@/components/weather/weather-page";
 import { getWeatherDataByCity, defaultCity } from "@/lib/weather-data";
 
-export default function Home() {
-  const initialWeatherData = getWeatherDataByCity(defaultCity);
+export default async function Home() {
+  const initialWeatherData = await getWeatherDataByCity(defaultCity);
 
   if (!initialWeatherData) {
     return (

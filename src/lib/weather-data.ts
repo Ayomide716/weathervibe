@@ -123,6 +123,14 @@ export const allCities = mockWeatherData.map(data => data.city);
 
 export const defaultCity = 'New York';
 
-export function getWeatherDataByCity(city: string): WeatherData | undefined {
-  return mockWeatherData.find(data => data.city.toLowerCase() === city.toLowerCase());
+// This function simulates fetching data from an API.
+export async function getWeatherDataByCity(city: string): Promise<WeatherData | undefined> {
+  console.log(`Fetching weather data for ${city}...`);
+  const data = mockWeatherData.find(data => data.city.toLowerCase() === city.toLowerCase());
+  // Simulate network delay for client-side fetches
+  if (typeof window !== 'undefined') {
+    await new Promise(resolve => setTimeout(resolve, 500));
+  }
+  console.log(`Data for ${city}:`, data);
+  return data;
 }
