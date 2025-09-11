@@ -7,12 +7,12 @@ interface CurrentWeatherProps {
 
 export function CurrentWeather({ data }: CurrentWeatherProps) {
   return (
-    <div className="flex flex-col items-center text-center text-foreground animate-fade-in">
+    <div className="flex flex-col items-center text-center text-foreground">
       <h1 className="text-4xl font-bold tracking-tight">{data.city}</h1>
       <p className="text-lg text-muted-foreground">{data.country}</p>
       
       <div className="my-8">
-        <WeatherIcon condition={data.current.condition} className="w-32 h-32 drop-shadow-lg" />
+        <WeatherIcon condition={data.current.condition} className="w-32 h-32" />
       </div>
 
       <p className="text-7xl font-bold tracking-tighter -mt-4">

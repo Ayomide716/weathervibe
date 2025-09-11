@@ -23,13 +23,13 @@ export type AdaptiveThemeInput = z.infer<typeof AdaptiveThemeInputSchema>;
 const AdaptiveThemeOutputSchema = z.object({
   primaryColor: z
     .string()
-    .describe('The primary color for the theme in hex format (e.g., #7EC0EE).'),
+    .describe('The primary color for the theme in hex format (e.g., #FFFFFF).'),
   backgroundColor: z
     .string()
-    .describe('The background color for the theme in hex format (e.g., #EBF4FA).'),
+    .describe('The background color for the theme in hex format (e.g., #0F172A).'),
   accentColor: z
     .string()
-    .describe('The accent color for the theme in hex format (e.g., #B39DDB).'),
+    .describe('The accent color for the theme in hex format (e.g., #334155).'),
 });
 
 export type AdaptiveThemeOutput = z.infer<typeof AdaptiveThemeOutputSchema>;
@@ -42,34 +42,33 @@ const adaptiveColorThemePrompt = ai.definePrompt({
   name: 'adaptiveColorThemePrompt',
   input: {schema: AdaptiveThemeInputSchema},
   output: {schema: AdaptiveThemeOutputSchema},
-  prompt: `Based on the current weather condition "{{{weatherCondition}}}" and temperature {{{temperature}}}°C, suggest an adaptive color theme for a mobile weather app.
+  prompt: `Based on the current weather condition "{{{weatherCondition}}}" and temperature {{{temperature}}}°C, suggest an adaptive color theme for a modern, minimalist weather app.
 
 The color theme should include:
-- A primary color that evokes the current weather.
-- A background color that maintains a light and airy feel.
-- An accent color that adds a subtle, cool contrast.
+- A primary color for text and important elements.
+- A background color that sets the mood.
+- An accent color for secondary elements and highlights.
+
+The overall aesthetic should be clean, professional, and visually appealing, avoiding overly bright or "cartoonish" colors. The theme should work well in both light and dark mode contexts, but you are designing for a dark-mode first UI.
 
 Output the colors in hex format.
 
-Example:
-If the weather condition is sunny and the temperature is 25°C, the colors could be:
-- Primary color: #7EC0EE (sky blue)
-- Background color: #EBF4FA (very light blue)
-- Accent color: #B39DDB (light purple)
+Example for Sunny, 25°C:
+- Primary: #FFFFFF
+- Background: #0F172A (dark blue)
+- Accent: #3B82F6 (a nice blue)
 
-If the weather condition is cloudy and the temperature is 15°C, the colors could be:
-- Primary color: #90A4AE (grey-blue)
-- Background color: #ECEFF1 (light grey)
-- Accent color: #CFD8DC (pale grey)
+Example for Cloudy, 15°C:
+- Primary: #E5E7EB (light grey)
+- Background: #1F2937 (cool dark grey)
+- Accent: #6B7280 (medium grey)
 
-If the weather condition is rainy and the temperature is 10°C, the colors could be:
-- Primary color: #546E7A (dark grey-blue)
-- Background color: #607D8B (grey-blue)
-- Accent color: #78909C (steel blue)
+Example for Rainy, 10°C:
+- Primary: #D1D5DB (pale grey)
+- Background: #111827 (very dark blue/grey)
+- Accent: #4B5563 (steel blue)
 
-Ensure that the colors are visually appealing and suitable for a mobile app interface.
-
-Here is the color theme:
+Now, generate a theme for the given conditions.
 `,
 });
 

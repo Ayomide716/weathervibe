@@ -47,6 +47,7 @@ export function WeatherPage({ initialData }: WeatherPageProps) {
     if (isLoaded && locations.length > 0 && locations[0].city !== currentCity) {
       handleLocationSelect(locations[0].city);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoaded, locations]);
 
 
@@ -98,7 +99,7 @@ export function WeatherPage({ initialData }: WeatherPageProps) {
                       <Input 
                         placeholder="Search for a city..." 
                         {...field} 
-                        className="pl-9 bg-card/80 backdrop-blur-sm border-white/20 focus:bg-card"
+                        className="pl-9 bg-background/50"
                       />
                     </div>
                   </FormControl>
@@ -113,9 +114,9 @@ export function WeatherPage({ initialData }: WeatherPageProps) {
         
         <div className="flex flex-col gap-10">
             <CurrentWeather data={weatherData} />
-            <Separator className="bg-white/20"/>
+            <Separator />
             <HourlyForecast data={weatherData.hourly} />
-            <Separator className="bg-white/20"/>
+            <Separator />
             <DailyForecast data={weatherData.daily} />
         </div>
 
