@@ -58,7 +58,7 @@ export function WeatherPage({ initialData }: WeatherPageProps) {
     if (newData) {
       setWeatherData(newData);
       setCurrentCity(newData.city);
-      form.reset();
+      form.reset({ city: '' });
     } else {
       toast({
         variant: 'destructive',
